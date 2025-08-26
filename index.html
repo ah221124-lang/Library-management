@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Library Management System</title>
+  <style>
+    :root{
+      --bg:#0f172a;      /* slate-900 */
+      --panel:#111827;   /* gray-900 */
+      --muted:#334155;   /* slate-600 */
+      --text:#e5e7eb;    /* gray-200 */
+      --accent:#22d3ee;  /* cyan-400 */
+      --accent2:#a78bfa; /* violet-400 */
+      --danger:#f87171;  /* red-400 */
+      --ok:#4ade80;      /* green-400 */
+      --warn:#fbbf24;    /* amber-400 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#020617);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif}
+    .container{max-width:1180px;margin:24px auto;padding:0 16px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 30% 30%,var(--accent),transparent 50%),radial-gradient(circle at 70% 70%,var(--accent2),transparent 50%),linear-gradient(135deg,#0ea5e9,#6366f1);box-shadow:0 10px 30px #22d3ee30}
+    h1{font-size:22px;margin:0}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px}
+    .tab-btn{padding:10px 14px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:var(--text);cursor:pointer}
+    .tab-btn.active{background:linear-gradient(135deg,#0ea5e955,#6366f155);border-color:#475569}
+    .panel{background:#0b1220;border:1px solid #1f2937;border-radius:16px;padding:16px;box-shadow:0 10px 30px #00000040}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:#0c1322;border:1px solid #233041;border-radius:14px;padding:14px}
+    .card h3{margin:0 0 10px 0;font-size:16px}
+    label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:6px}
+    input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#09101c;color:var(--text)}
+    .row{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    .col-3{grid-column:span 3}
+    .col-4{grid-column:span 4}
+    .col-6{grid-column:span 6}
+    .col-8{grid-column:span 8}
+    .col-12{grid-column:span 12}
+    button{padding:10px 12px;border:none;border-radius:10px;background:linear-gradient(135deg,#22d3ee66,#a78bfa66);color:white;cursor:pointer}
+    .btn-secondary{background:#0b1220;border:1px solid #334155}
+    .btn-danger{background:#7f1d1d}
+    .btn-warn{background:#78350f}
+    .btn-ok{background:#064e3b}
+    table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden}
+    th,td{padding:10px;border-bottom:1px solid #243244;text-align:left}
+    th{position:sticky;top:0;background:#0e1829;cursor:pointer}
+    tr:hover{background:#0c1626}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid #334155;background:#0b1220}
+    .status-ok{color:var(--ok)}
+    .status-bad{color:var(--danger)}
+    .status-warn{color:var(--warn)}
+    .muted{color:#94a3b8}
+    .spacer{flex:1}
+    .hint{font-size:12px;color:#94a3b8}
+    .footer{margin-top:16px;text-align:center;color:#64748b;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Library Management System</h1>
+          <div class="hint">Single‑file demo • Data stored locally in your browser</div>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab-btn active" data-tab="books">Books</button>
+        <button class="tab-btn" data-tab="members">Members</button>
+        <button class="tab-btn" data-tab="lending">Lending</button>
+        <button class="tab-btn" data-tab="reports">Reports</button>
+        <button class="tab-btn" data-tab="settings">Settings</button>
+      </nav>
+    </header>
+
+    <!-- BOOKS TAB -->
+    <section class="panel tab" id="tab-books" role="tabpanel">
+      <div class="grid">
+        <div class="card">
+          <h3>Add / Edit Book</h3>
+          <form id="book-form">
+            <input type="hidden" id="book-id" />
+            <div class="row">
+              <div class="col-8">
+                <label>Title</label>
+                <input id="book-title" required placeholder="e.g., The Hobbit" />
+              </div>
+              <div class="col-4">
+                <label>Author</label>
+                <input id="book-author" required placeholder="e.g., J.R.R. Tolkien" />
+              </div>
+              <div class="col-4">
+                <label>ISBN</label>
+                <input id="book-isbn" placeholder="978-..." />
+              </div>
+              <div class="col-4">
+                <label>Category</label>
+                <input id="book-category" placeholder="Fantasy, Reference, ..." />
+              </div>
+              <div class="col-2">
+                <label>Year</label>
+                <input id="book-year" type="number" min="0" max="2100" placeholder="1937" />
+              </div>
+              <div class="col-2">
+                <label>Copies</label>
+                <input id="book-copies" type="number" min="0" value="1" />
+              </div>
+              <div class="col-12">
+                <div class="toolbar">
+                  <button type="submit">Save Book</button>
+                  <button type="button" class="btn-secondary" id="book-reset">Reset</button>
+                </div>
+              </div>
+            </div>
+          </form>
+          <div class="hint">Tip: Click a row in the table to load it for editing.</div>
+        </div>
+        <div class="card">
+          <h3>Books List</h3>
+          <div class="toolbar">
+            <input id="book-search" placeholder="Search by title, author, ISBN" />
+            <span class="spacer"></span>
+            <span class="badge" id="book-count">0 books</span>
+          </div>
+          <div style="max-height:420px;overflow:auto">
+            <table id="books-table">
+              <thead>
+                <tr>
+                  <th data-sort="title">Title ▲▼</th>
+                  <th data-sort="author">Author ▲▼</th>
+                  <th data-sort="isbn">ISBN ▲▼</th>
+                  <th data-sort="category">Category ▲▼</th>
+                  <th data-sort="year">Year ▲▼</th>
+                  <th data-sort="copies">Copies ▲▼</th>
+                  <th>Available</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS TAB -->
+    <section class="panel tab" id="tab-members" role="tabpanel" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3>Add / Edit Member</h3>
+          <form id="member-form">
+            <input type="hidden" id="member-id" />
+            <div class="row">
+              <div class="col-6">
+                <label>Name</label>
+                <input id="member-name" required placeholder="e.g., Aisyah Binti Rahman" />
+              </div>
+              <div class="col-3">
+                <label>Phone</label>
+                <input id="member-phone" placeholder="e.g., 0123456789" />
+              </div>
+              <div class="col-3">
+                <label>Email</label>
+                <input id="member-email" type="email" placeholder="name@example.com" />
+              </div>
+              <div class="col-12">
+                <div class="toolbar">
+                  <button type="submit">Save Member</button>
+                  <button type="button" class="btn-secondary" id="member-reset">Reset</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Members List</h3>
+          <div class="toolbar">
+            <input id="member-search" placeholder="Search by name, phone, email" />
+            <span class="spacer"></span>
+            <span class="badge" id="member-count">0 members</span>
+          </div>
+          <div style="max-height:420px;overflow:auto">
+            <table id="members-table">
+              <thead>
+                <tr>
+                  <th data-sort="name">Name ▲▼</th>
+                  <th data-sort="phone">Phone ▲▼</th>
+                  <th data-sort="email">Email ▲▼</th>
+                  <th>Active Loans</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LENDING TAB -->
+    <section class="panel tab" id="tab-lending" role="tabpanel" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3>Issue / Return</h3>
+          <form id="loan-form">
+            <input type="hidden" id="loan-id" />
+            <div class="row">
+              <div class="col-6">
+                <label>Member</label>
+                <select id="loan-member" required></select>
+              </div>
+              <div class="col-6">
+                <label>Book</label>
+                <select id="loan-book" required></select>
+              </div>
+              <div class="col-3">
+                <label>Issue Date</label>
+                <input id="loan-issue" type="date" />
+              </div>
+              <div class="col-3">
+                <label>Due Date</label>
+                <input id="loan-due" type="date" />
+              </div>
+              <div class="col-6" style="display:flex;align-items:end;gap:8px">
+                <button type="submit">Issue Book</button>
+                <button type="button" class="btn-warn" id="loan-return-btn">Mark as Returned</button>
+                <span class="hint">Select a loan from the table to enable return.</span>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Loans</h3>
+          <div class="toolbar">
+            <input id="loan-search" placeholder="Search by member or book" />
+            <select id="loan-filter">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="overdue">Overdue</option>
+              <option value="returned">Returned</option>
+            </select>
+            <span class="spacer"></span>
+            <span class="badge" id="loan-count">0 loans</span>
+          </div>
+          <div style="max-height:420px;overflow:auto">
+            <table id="loans-table">
+              <thead>
+                <tr>
+                  <th data-sort="memberName">Member ▲▼</th>
+                  <th data-sort="bookTitle">Book ▲▼</th>
+                  <th data-sort="issueDate">Issue ▲▼</th>
+                  <th data-sort="dueDate">Due ▲▼</th>
+                  <th data-sort="status">Status ▲▼</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS TAB -->
+    <section class="panel tab" id="tab-reports" role="tabpanel" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3>Summary</h3>
+          <div class="row">
+            <div class="col-3"><div class="card"><div class="muted">Total Books</div><div id="stat-books" style="font-size:22px">0</div></div></div>
+            <div class="col-3"><div class="card"><div class="muted">Total Members</div><div id="stat-members" style="font-size:22px">0</div></div></div>
+            <div class="col-3"><div class="card"><div class="muted">Active Loans</div><div id="stat-active" style="font-size:22px">0</div></div></div>
+            <div class="col-3"><div class="card"><div class="muted">Overdue</div><div id="stat-overdue" style="font-size:22px" class="status-bad">0</div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Overdue Items</h3>
+          <div style="max-height:420px;overflow:auto">
+            <table id="overdue-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Book</th>
+                  <th>Due Date</th>
+                  <th>Days Late</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section class="panel tab" id="tab-settings" role="tabpanel" hidden>
+      <div class="grid">
+        <div class="card">
+          <h3>Backup & Restore</h3>
+          <div class="toolbar">
+            <button id="export-btn">Export JSON</button>
+            <input type="file" id="import-file" accept="application/json" style="display:none" />
+            <button id="import-btn" class="btn-secondary">Import JSON</button>
+            <button id="seed-btn" class="btn-secondary">Seed Demo Data</button>
+            <button id="wipe-btn" class="btn-danger">Wipe All Data</button>
+          </div>
+          <p class="hint">Data is stored in your browser's LocalStorage under the key <code>lms-data-v1</code>.</p>
+        </div>
+        <div class="card">
+          <h3>About</h3>
+          <p class="muted">This is a lightweight, dependency‑free demo built with plain HTML, CSS, and JavaScript. You can deploy it as a static site (GitHub Pages, Netlify, Vercel) — no server needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© <span id="year"></span> Simple LMS • MIT License</div>
+  </div>
+
+  <script>
+  // ======= Data Layer (LocalStorage) =======
+  const STORAGE_KEY = 'lms-data-v1';
+  const todayStr = () => new Date().toISOString().slice(0,10);
+
+  const blank = { books: [], members: [], loans: [], seq: 1 };
+  let db = load();
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return structuredClone(blank);
+      const parsed = JSON.parse(raw);
+      return { ...structuredClone(blank), ...parsed };
+    }catch(e){ console.error(e); return structuredClone(blank);}    
+  }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); refreshAll(); }
+  function uid(){ return db.seq++; }
+
+  // ======= Utilities =======
+  function el(sel){ return document.querySelector(sel); }
+  function els(sel){ return [...document.querySelectorAll(sel)]; }
+  function clearForm(form){ form.reset(); form.querySelectorAll('input[type="hidden"]').forEach(i=>i.value=''); }
+  function setOptions(select, items, get=(x)=>x.id, label=(x)=>x.name){
+    select.innerHTML = '<option value="">-- Select --</option>' + items.map(x=>`<option value="${get(x)}">${label(x)}</option>`).join('');
+  }
+  function formatStatus(loan){
+    if(loan.returnedAt) return '<span class="badge status-ok">Returned</span>';
+    const due = new Date(loan.dueDate), now = new Date();
+    if(now > due) return '<span class="badge status-bad">Overdue</span>';
+    return '<span class="badge">Active</span>';
+  }
+  function daysBetween(a,b){
+    const ms = (new Date(b) - new Date(a));
+    return Math.round(ms/(1000*60*60*24));
+  }
+  function download(filename, data){
+    const blob = new Blob([data], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ======= Tabs =======
+  els('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    els('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    els('.tab').forEach(p=>p.hidden = !p.id.endsWith(t));
+    refreshAll();
+  }));
+
+  // ======= Books =======
+  const bookForm = el('#book-form');
+  const bookSearch = el('#book-search');
+  el('#book-reset').onclick = ()=> clearForm(bookForm);
+
+  bookForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    const id = Number(el('#book-id').value) || uid();
+    const rec = {
+      id,
+      title: el('#book-title').value.trim(),
+      author: el('#book-author').value.trim(),
+      isbn: el('#book-isbn').value.trim(),
+      category: el('#book-category').value.trim(),
+      year: Number(el('#book-year').value) || null,
+      copies: Math.max(0, Number(el('#book-copies').value)||0),
+    };
+    if(!rec.title || !rec.author){ alert('Title and Author are required.'); return; }
+    const existingIdx = db.books.findIndex(b=>b.id===id);
+    if(existingIdx>=0) db.books[existingIdx]=rec; else db.books.push(rec);
+    save(); clearForm(bookForm);
+  });
+
+  function availableCopies(bookId){
+    const book = db.books.find(b=>b.id===bookId); if(!book) return 0;
+    const borrowed = db.loans.filter(l=>l.bookId===bookId && !l.returnedAt).length;
+    return Math.max(0, (book.copies||0) - borrowed);
+  }
+
+  let bookSort = {key:'title', dir:1};
+  els('#books-table thead th').forEach(th=>{
+    const key = th.dataset.sort; if(!key) return;
+    th.addEventListener('click', ()=>{ bookSort = { key, dir: (bookSort.key===key ? -bookSort.dir : 1)}; renderBooks(); });
+  });
+
+  function renderBooks(){
+    const q = bookSearch.value.toLowerCase();
+    const rows = db.books
+      .filter(b=> !q || [b.title,b.author,b.isbn,b.category].join(' ').toLowerCase().includes(q))
+      .sort((a,b)=>{
+        const A=(a[bookSort.key]??'').toString().toLowerCase();
+        const B=(b[bookSort.key]??'').toString().toLowerCase();
+        return A<B? -bookSort.dir : A>B? bookSort.dir : 0;
+      })
+      .map(b=>{
+        return `<tr data-id="${b.id}">
+          <td>${b.title}</td>
+          <td>${b.author}</td>
+          <td>${b.isbn||'-'}</td>
+          <td>${b.category||'-'}</td>
+          <td>${b.year||'-'}</td>
+          <td>${b.copies||0}</td>
+          <td>${availableCopies(b.id)}</td>
+          <td>
+            <button class="btn-secondary" data-action="edit">Edit</button>
+            <button class="btn-danger" data-action="delete">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    el('#books-table tbody').innerHTML = rows || `<tr><td colspan="8" class="muted">No books yet.</td></tr>`;
+    el('#book-count').textContent = `${db.books.length} book${db.books.length!==1?'s':''}`;
+  }
+
+  el('#books-table').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    const tr = e.target.closest('tr'); const id = Number(tr?.dataset.id);
+    const action = btn.dataset.action; const book = db.books.find(b=>b.id===id);
+    if(!book) return;
+    if(action==='edit'){
+      el('#book-id').value = book.id;
+      el('#book-title').value = book.title;
+      el('#book-author').value = book.author;
+      el('#book-isbn').value = book.isbn||'';
+      el('#book-category').value = book.category||'';
+      el('#book-year').value = book.year||'';
+      el('#book-copies').value = book.copies||0;
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else if(action==='delete'){
+      if(confirm('Delete this book?')){ db.books = db.books.filter(b=>b.id!==id); save(); }
+    }
+  });
+  bookSearch.addEventListener('input', renderBooks);
+
+  // ======= Members =======
+  const memberForm = el('#member-form');
+  const memberSearch = el('#member-search');
+  el('#member-reset').onclick = ()=> clearForm(memberForm);
+
+  memberForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    const id = Number(el('#member-id').value) || uid();
+    const rec = {
+      id,
+      name: el('#member-name').value.trim(),
+      phone: el('#member-phone').value.trim(),
+      email: el('#member-email').value.trim(),
+    };
+    if(!rec.name){ alert('Name is required.'); return; }
+    const idx = db.members.findIndex(m=>m.id===id);
+    if(idx>=0) db.members[idx]=rec; else db.members.push(rec);
+    save(); clearForm(memberForm);
+  });
+
+  let memberSort = {key:'name', dir:1};
+  els('#members-table thead th').forEach(th=>{
+    const key = th.dataset.sort; if(!key) return;
+    th.addEventListener('click', ()=>{ memberSort = { key, dir: (memberSort.key===key ? -memberSort.dir : 1)}; renderMembers(); });
+  });
+
+  function activeLoansForMember(memberId){
+    return db.loans.filter(l=>l.memberId===memberId && !l.returnedAt).length;
+  }
+
+  function renderMembers(){
+    const q = memberSearch.value.toLowerCase();
+    const rows = db.members
+      .filter(m=> !q || [m.name,m.phone,m.email].join(' ').toLowerCase().includes(q))
+      .sort((a,b)=>{
+        const A=(a[memberSort.key]??'').toString().toLowerCase();
+        const B=(b[memberSort.key]??'').toString().toLowerCase();
+        return A<B? -memberSort.dir : A>B? memberSort.dir : 0;
+      })
+      .map(m=>{
+        return `<tr data-id="${m.id}">
+          <td>${m.name}</td>
+          <td>${m.phone||'-'}</td>
+          <td>${m.email||'-'}</td>
+          <td>${activeLoansForMember(m.id)}</td>
+          <td>
+            <button class="btn-secondary" data-action="edit">Edit</button>
+            <button class="btn-danger" data-action="delete">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    el('#members-table tbody').innerHTML = rows || `<tr><td colspan="5" class="muted">No members yet.</td></tr>`;
+    el('#member-count').textContent = `${db.members.length} member${db.members.length!==1?'s':''}`;
+  }
+
+  el('#members-table').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    const tr = e.target.closest('tr'); const id = Number(tr?.dataset.id);
+    const action = btn.dataset.action; const m = db.members.find(x=>x.id===id);
+    if(!m) return;
+    if(action==='edit'){
+      el('#member-id').value = m.id;
+      el('#member-name').value = m.name;
+      el('#member-phone').value = m.phone||'';
+      el('#member-email').value = m.email||'';
+      window.scrollTo({top:0,behavior:'smooth'});
+    } else if(action==='delete'){
+      if(activeLoansForMember(id)>0){ alert('Cannot delete: member has active loans.'); return; }
+      if(confirm('Delete this member?')){ db.members = db.members.filter(x=>x.id!==id); save(); }
+    }
+  });
+  memberSearch.addEventListener('input', renderMembers);
+
+  // ======= Lending =======
+  const loanForm = el('#loan-form');
+  const loanSearch = el('#loan-search');
+  const loanFilter = el('#loan-filter');
+  const returnBtn = el('#loan-return-btn');
+  let selectedLoanId = null;
+
+  loanForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    const memberId = Number(el('#loan-member').value);
+    const bookId = Number(el('#loan-book').value);
+    const issueDate = el('#loan-issue').value || todayStr();
+    const dueDate = el('#loan-due').value || new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+    if(!memberId || !bookId){ alert('Select member and book.'); return; }
+    if(availableCopies(bookId) <= 0){ alert('No available copies for this book.'); return; }
+
+    db.loans.push({ id: uid(), memberId, bookId, issueDate, dueDate, returnedAt: null });
+    save(); clearForm(loanForm); selectedLoanId=null; updateLoanButtons();
+  });
+
+  function updateLoanButtons(){
+    returnBtn.disabled = !selectedLoanId;
+  }
+
+  returnBtn.addEventListener('click', ()=>{
+    if(!selectedLoanId) return;
+    const loan = db.loans.find(l=>l.id===selectedLoanId);
+    if(!loan || loan.returnedAt){ selectedLoanId=null; updateLoanButtons(); return; }
+    loan.returnedAt = todayStr();
+    save(); selectedLoanId=null; updateLoanButtons();
+  });
+
+  let loanSort = {key:'issueDate', dir:-1};
+  els('#loans-table thead th').forEach(th=>{
+    const key = th.dataset.sort; if(!key) return;
+    th.addEventListener('click', ()=>{ loanSort = { key, dir: (loanSort.key===key ? -loanSort.dir : 1)}; renderLoans(); });
+  });
+
+  function loanView(l){
+    const m = db.members.find(x=>x.id===l.memberId); const b = db.books.find(x=>x.id===l.bookId);
+    return {
+      ...l,
+      memberName: m? m.name : '—',
+      bookTitle: b? b.title : '—',
+      status: l.returnedAt ? 'Returned' : (new Date()>new Date(l.dueDate) ? 'Overdue' : 'Active')
+    };
+  }
+
+  function renderLoans(){
+    const q = loanSearch.value.toLowerCase();
+    const f = loanFilter.value;
+    const rows = db.loans
+      .map(loanView)
+      .filter(x=> !q || `${x.memberName} ${x.bookTitle}`.toLowerCase().includes(q))
+      .filter(x=> f==='all' ? true : f==='returned'? x.status==='Returned' : f==='overdue'? x.status==='Overdue' : x.status==='Active')
+      .sort((a,b)=>{
+        const A=(a[loanSort.key]??'').toString().toLowerCase();
+        const B=(b[loanSort.key]??'').toString().toLowerCase();
+        return A<B? -loanSort.dir : A>B? loanSort.dir : 0;
+      })
+      .map(x=>{
+        const statusHTML = x.status==='Returned' ? '<span class="badge status-ok">Returned</span>' : (x.status==='Overdue' ? '<span class="badge status-bad">Overdue</span>' : '<span class="badge">Active</span>');
+        return `<tr data-id="${x.id}">
+          <td>${x.memberName}</td>
+          <td>${x.bookTitle}</td>
+          <td>${x.issueDate}</td>
+          <td>${x.dueDate}</td>
+          <td>${statusHTML}</td>
+          <td>
+            ${!x.returnedAt ? '<button class="btn-warn" data-action="return">Return</button>' : ''}
+            <button class="btn-danger" data-action="delete">Delete</button>
+          </td>
+        </tr>`;
+      }).join('');
+    el('#loans-table tbody').innerHTML = rows || `<tr><td colspan="6" class="muted">No loans yet.</td></tr>`;
+    el('#loan-count').textContent = `${db.loans.length} loan${db.loans.length!==1?'s':''}`;
+  }
+
+  el('#loans-table').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    const tr = e.target.closest('tr'); const id = Number(tr?.dataset.id);
+    const action = btn.dataset.action; const loan = db.loans.find(x=>x.id===id);
+    if(!loan) return;
+    if(action==='return'){
+      selectedLoanId = id; updateLoanButtons();
+      if(confirm('Mark as returned?')){ loan.returnedAt = todayStr(); save(); }
+    } else if(action==='delete'){
+      if(confirm('Delete this loan record?')){ db.loans = db.loans.filter(x=>x.id!==id); save(); }
+    }
+  });
+  loanSearch.addEventListener('input', renderLoans);
+  loanFilter.addEventListener('change', renderLoans);
+
+  // ======= Reports =======
+  function renderReports(){
+    el('#stat-books').textContent = db.books.length;
+    el('#stat-members').textContent = db.members.length;
+    const active = db.loans.filter(l=>!l.returnedAt).length;
+    const overdue = db.loans.filter(l=>!l.returnedAt && new Date()>new Date(l.dueDate)).length;
+    el('#stat-active').textContent = active;
+    el('#stat-overdue').textContent = overdue;
+
+    const rows = db.loans.filter(l=>!l.returnedAt && new Date()>new Date(l.dueDate)).map(l=>{
+      const view = loanView(l);
+      const days = daysBetween(l.dueDate, todayStr());
+      return `<tr><td>${view.memberName}</td><td>${view.bookTitle}</td><td>${l.dueDate}</td><td>${days}</td></tr>`;
+    }).join('');
+    el('#overdue-table tbody').innerHTML = rows || `<tr><td colspan="4" class="muted">No overdue items. Yay!</td></tr>`;
+  }
+
+  // ======= Settings: Export/Import/Seed/Wipe =======
+  el('#export-btn').addEventListener('click', ()=>{
+    download('lms-backup.json', JSON.stringify(db, null, 2));
+  });
+  el('#import-btn').addEventListener('click', ()=> el('#import-file').click());
+  el('#import-file').addEventListener('change', async (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    try{
+      const text = await file.text();
+      const json = JSON.parse(text);
+      if(!json || !json.books || !json.members || !json.loans){ alert('Invalid backup file.'); return; }
+      db = { ...structuredClone(blank), ...json };
+      save(); alert('Import successful.');
+    }catch(err){ alert('Import failed.'); console.error(err); }
+    e.target.value = '';
+  });
+  el('#wipe-btn').addEventListener('click', ()=>{
+    if(confirm('This will erase all data. Continue?')){ db = structuredClone(blank); save(); }
+  });
+  el('#seed-btn').addEventListener('click', ()=>{
+    if(!confirm('Seed demo data? This adds example books, members, and loans.')) return;
+    const b1 = {id:uid(), title:'The Hobbit', author:'J.R.R. Tolkien', isbn:'9780261103344', category:'Fantasy', year:1937, copies:3};
+    const b2 = {id:uid(), title:'Clean Code', author:'Robert C. Martin', isbn:'9780132350884', category:'Programming', year:2008, copies:2};
+    const b3 = {id:uid(), title:'Atomic Habits', author:'James Clear', isbn:'9780735211292', category:'Self-help', year:2018, copies:1};
+    const m1 = {id:uid(), name:'Aisyah Binti Rahman', phone:'012-3456789', email:'aisyah@example.com'};
+    const m2 = {id:uid(), name:'Muhammad Irfan', phone:'013-9876543', email:'irfan@example.com'};
+    db.books.push(b1,b2,b3);
+    db.members.push(m1,m2);
+    db.loans.push({id:uid(), memberId:m2.id, bookId:b2.id, issueDate:todayStr(), dueDate:new Date(Date.now()+7*86400000).toISOString().slice(0,10), returnedAt:null});
+    save();
+  });
+
+  // ======= Global Refresh =======
+  function refreshAll(){
+    // books
+    renderBooks();
+    // members
+    renderMembers();
+    // lending selects
+    setOptions(el('#loan-member'), db.members, x=>x.id, x=>x.name);
+    setOptions(el('#loan-book'), db.books, x=>x.id, x=>`${x.title} (${availableCopies(x.id)}/${x.copies||0})`);
+    renderLoans();
+    // reports
+    renderReports();
+  }
+
+  // ======= Init =======
+  document.addEventListener('DOMContentLoaded', ()=>{
+    el('#year').textContent = new Date().getFullYear();
+    // Set default dates in lending form
+    el('#loan-issue').value = todayStr();
+    el('#loan-due').value = new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+    refreshAll();
+  });
+  </script>
+</body>
+</html>
